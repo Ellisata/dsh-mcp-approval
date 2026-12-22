@@ -1,11 +1,15 @@
 # dsh-mcp-approval
 
 [![CI](https://github.com/Ellisata/dsh-mcp-approval/actions/workflows/ci.yml/badge.svg)](https://github.com/Ellisata/dsh-mcp-approval/actions/workflows/ci.yml)
+[![npm version](https://img.shields.io/npm/v/dsh-mcp-approval.svg)](https://www.npmjs.com/package/dsh-mcp-approval)
+[![npm downloads](https://img.shields.io/npm/dm/dsh-mcp-approval.svg)](https://www.npmjs.com/package/dsh-mcp-approval)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 简体中文 | [English](README.en.md)
 
 面向 DeepSeek Harness 的 MCP 工具审批插件：在匹配规则的 MCP 工具调用前弹出一次性确认。**默认拦截所有 MCP 工具（`mcp__*`）**，无需维护工具名单；策略不绑定任何服务器或网关。附带可视化配置页面，可查看受管服务器状态并逐工具设置。
+
+![MCP 工具审批设置页：服务器在线状态与逐工具开关](https://raw.githubusercontent.com/Ellisata/dsh-mcp-approval/main/docs/screenshots/settings-page.zh.png)
 
 ## 功能
 
@@ -18,16 +22,32 @@
 
 ## 安装
 
-需要 DSH `^0.3.0-rc.4`（见 `package.json` 的 `engines.dsh`），开发和测试需要 Node.js 22+。
+需要 DSH `^0.3.0-rc.4`（见 `package.json` 的 `engines.dsh`）。
 
-```bash
-git clone https://github.com/Ellisata/dsh-mcp-approval.git
-cd dsh-mcp-approval
-npm install
-npm test
+**方式一：下载 Release 包（推荐，无需 Node.js）**
+
+1. 从 [Releases](https://github.com/Ellisata/dsh-mcp-approval/releases/latest) 下载 `dsh-mcp-approval-<版本>.zip`（已内置运行依赖，可离线安装）。
+2. 解压到任意目录，得到 `dsh-mcp-approval-<版本>/` 文件夹。
+3. 在 DSH 中打开 **Plugins > Add plugin**，选择该文件夹（或通过 `plugin_manager` 的 `install_bundle` 安装为本地插件 bundle）。插件对该 profile 下所有会话生效。
+
+**方式二：从 npm 安装**
+
+在 profile 的 `package.json` 中加入依赖并列入 bundle 列表：
+
+```json
+{
+  "dependencies": {
+    "dsh-mcp-approval": "^0.1.0"
+  },
+  "dsh": {
+    "profile": {
+      "bundles": ["...", "dsh-mcp-approval"]
+    }
+  }
+}
 ```
 
-通过 **Plugins > Add plugin** 或 `plugin_manager` 的 `install_bundle` 将 `dsh-mcp-approval` 目录安装为本地 DSH 插件 bundle，对该 profile 下所有会话生效。
+然后在 profile 目录运行 `pnpm install` 并重启 DSH。npm 包地址：<https://www.npmjs.com/package/dsh-mcp-approval>。
 
 ## 配置
 
@@ -86,7 +106,16 @@ Host 通过需要鉴权的 `GET /dsh-mcp-approval/tools` 与 `POST /dsh-mcp-appr
 
 ## 开发与贡献
 
-欢迎提交 issue 和 pull request；提交前请运行 `npm install` 和 `npm test`（Node.js 22+）。`client.js` 由 `src/client/` 经 esbuild 构建（`npm run build`，`npm test` 也会先构建）。发现安全漏洞请通过仓库的 GitHub Security Advisories 私密报告。
+需要 Node.js 22+。欢迎提交 issue 和 pull request，提交前请运行：
+
+```bash
+git clone https://github.com/Ellisata/dsh-mcp-approval.git
+cd dsh-mcp-approval
+npm install
+npm test
+```
+
+`client.js` 由 `src/client/` 经 esbuild 构建（`npm run build`，`npm test` 也会先构建）。发现安全漏洞请通过 [SECURITY.md](SECURITY.md) 说明的方式私密报告。
 
 ## 许可证
 

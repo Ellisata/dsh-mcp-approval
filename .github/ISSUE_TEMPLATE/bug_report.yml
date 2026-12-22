@@ -1,0 +1,78 @@
+name: Bug report / 问题反馈
+description: Something in the approval gate or settings page does not work as expected.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! For **security vulnerabilities**, please do not open a public issue — report them privately as described in [SECURITY.md](https://github.com/Ellisata/dsh-mcp-approval/blob/main/SECURITY.md).
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Configure `confirmPatterns: [...]`
+        2. Call MCP tool `mcp__...`
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics (optional)
+      description: If you can reproduce with `DSH_MCP_APPROVAL_DEBUG=1`, paste the relevant stderr output or the `diagnostics` field from `/dsh-mcp-approval/tools`.
+      render: text
+    validations:
+      required: false
+
+  - type: input
+    id: plugin-version
+    attributes:
+      label: Plugin version
+      placeholder: "0.1.0"
+    validations:
+      required: true
+
+  - type: input
+    id: dsh-version
+    attributes:
+      label: DSH version and profile
+      placeholder: "0.3.0-rc.4 (desktop / web)"
+    validations:
+      required: true
+
+  - type: input
+    id: os-node
+    attributes:
+      label: OS / Node.js version
+      placeholder: "Windows 11, Node.js 22.x"
+    validations:
+      required: true
+
+  - type: textarea
+    id: config
+    attributes:
+      label: Relevant config
+      description: Plugin config from the profile patch (remove anything sensitive).
+      render: yaml
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I have searched existing issues and found no duplicate.
+          required: true

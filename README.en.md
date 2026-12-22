@@ -1,11 +1,15 @@
 # dsh-mcp-approval
 
 [![CI](https://github.com/Ellisata/dsh-mcp-approval/actions/workflows/ci.yml/badge.svg)](https://github.com/Ellisata/dsh-mcp-approval/actions/workflows/ci.yml)
+[![npm version](https://img.shields.io/npm/v/dsh-mcp-approval.svg)](https://www.npmjs.com/package/dsh-mcp-approval)
+[![npm downloads](https://img.shields.io/npm/dm/dsh-mcp-approval.svg)](https://www.npmjs.com/package/dsh-mcp-approval)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 English | [简体中文](README.md)
 
 An MCP tool approval gate for DeepSeek Harness: shows a one-shot approval prompt before matching MCP tool calls. **Every MCP tool (`mcp__*`) is gated by default** with no tool list to maintain, and the policy is not bound to any server or gateway. Includes a visual configuration page showing managed server status and per-tool settings.
+
+![MCP tool approvals settings page: live server status and per-tool switches](https://raw.githubusercontent.com/Ellisata/dsh-mcp-approval/main/docs/screenshots/settings-page.en.png)
 
 ## Features
 
@@ -18,16 +22,32 @@ An MCP tool approval gate for DeepSeek Harness: shows a one-shot approval prompt
 
 ## Install
 
-Requires DSH `^0.3.0-rc.4` (see `engines.dsh` in `package.json`) and Node.js 22+ for development and tests.
+Requires DSH `^0.3.0-rc.4` (see `engines.dsh` in `package.json`).
 
-```bash
-git clone https://github.com/Ellisata/dsh-mcp-approval.git
-cd dsh-mcp-approval
-npm install
-npm test
+**Option 1: Download the release zip (recommended, no Node.js needed)**
+
+1. Download `dsh-mcp-approval-<version>.zip` from [Releases](https://github.com/Ellisata/dsh-mcp-approval/releases/latest) (runtime dependencies are bundled, so it installs offline).
+2. Unzip it anywhere; you get a `dsh-mcp-approval-<version>/` folder.
+3. In DSH open **Plugins > Add plugin** and select that folder (or use `plugin_manager` `install_bundle` to install it as a local plugin bundle). It affects every session in the profile.
+
+**Option 2: Install from npm**
+
+Add the dependency to your profile's `package.json` and list it in the bundle list:
+
+```json
+{
+  "dependencies": {
+    "dsh-mcp-approval": "^0.1.0"
+  },
+  "dsh": {
+    "profile": {
+      "bundles": ["...", "dsh-mcp-approval"]
+    }
+  }
+}
 ```
 
-Install the `dsh-mcp-approval` directory as a local DSH plugin bundle from **Plugins > Add plugin**, or with `plugin_manager` `install_bundle`. It affects every session in the profile.
+Then run `pnpm install` in the profile directory and restart DSH. npm package: <https://www.npmjs.com/package/dsh-mcp-approval>.
 
 ## Configuration
 
@@ -86,7 +106,16 @@ Set `DSH_MCP_APPROVAL_DEBUG=1` to log swallowed host errors to stderr with a `[d
 
 ## Development and contributing
 
-Issues and pull requests are welcome. Run `npm install` and `npm test` (Node.js 22+) before submitting a change. `client.js` is built from `src/client/` with esbuild (`npm run build`; `npm test` rebuilds first). Report vulnerabilities privately through the repository's GitHub Security Advisories.
+Requires Node.js 22+. Issues and pull requests are welcome; before submitting a change, run:
+
+```bash
+git clone https://github.com/Ellisata/dsh-mcp-approval.git
+cd dsh-mcp-approval
+npm install
+npm test
+```
+
+`client.js` is built from `src/client/` with esbuild (`npm run build`; `npm test` rebuilds first). Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
 
 ## License
 

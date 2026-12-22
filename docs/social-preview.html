@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1280px; height: 630px; overflow: hidden; }
+  body {
+    font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+    background:
+      radial-gradient(680px 420px at 82% 28%, rgba(83, 97, 214, 0.35), transparent 70%),
+      radial-gradient(520px 360px at 12% 88%, rgba(99, 185, 245, 0.18), transparent 70%),
+      #0f1115;
+    color: #f9fafb;
+    display: flex;
+    align-items: center;
+    padding: 0 76px;
+    gap: 64px;
+  }
+  .left { flex: 1; min-width: 0; }
+  .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 30px; }
+  .brand span { font-size: 15px; letter-spacing: 0.14em; text-transform: uppercase; color: #9aa1ab; font-weight: 600; }
+  h1 { font-size: 55px; line-height: 1.06; letter-spacing: -0.02em; font-weight: 700; }
+  h1 .accent { background: linear-gradient(90deg, #63B9F5, #8b95ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  p.tagline { margin-top: 22px; font-size: 25px; line-height: 1.4; color: #c3c8cf; max-width: 600px; }
+  .pills { display: flex; gap: 10px; margin-top: 34px; flex-wrap: wrap; }
+  .pill { font-size: 15px; font-weight: 600; padding: 8px 15px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.16); color: #dfe3e8; background: rgba(255,255,255,0.04); }
+  .pill.hi { border-color: rgba(99,185,245,0.5); color: #a9d8fb; background: rgba(99,185,245,0.1); }
+  .card {
+    width: 440px; flex: none;
+    background: #1b1d22; border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 18px; padding: 26px 26px 22px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.55);
+  }
+  .card .kicker { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #f0b35c; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #f0b35c; }
+  .tool { margin-top: 16px; font-family: ui-monospace, Consolas, monospace; font-size: 17px; color: #f9fafb; background: #121418; border: 1px solid rgba(255,255,255,0.09); border-radius: 10px; padding: 13px 14px; word-break: break-all; }
+  .meta { margin-top: 14px; font-size: 14px; color: #9aa1ab; line-height: 1.5; }
+  .meta b { color: #dfe3e8; font-weight: 600; }
+  .buttons { display: flex; gap: 10px; margin-top: 22px; }
+  .btn { flex: 1; text-align: center; font-size: 15px; font-weight: 600; padding: 11px 0; border-radius: 10px; }
+  .approve { background: #3b6ef5; color: #fff; }
+  .deny { background: rgba(255,255,255,0.06); color: #c3c8cf; border: 1px solid rgba(255,255,255,0.12); }
+  .foot { margin-top: 16px; font-size: 13px; color: #6f7680; text-align: center; }
+</style>
+</head>
+<body>
+  <div class="left">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="g" x1="18" y1="4.5" x2="18" y2="31" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#63B9F5"/><stop offset="1" stop-color="#5361D6"/>
+          </linearGradient>
+        </defs>
+        <path d="M18 4.5L29 8.7V17C29 23.27 24.5 28.08 18 30C11.5 28.08 7 23.27 7 17V8.7L18 4.5Z" fill="url(#g)" fill-opacity="0.92"/>
+        <rect x="14" y="12" width="2.8" height="10" rx="1.4" fill="#FFFFFF"/>
+        <rect x="19.2" y="12" width="2.8" height="10" rx="1.4" fill="#FFFFFF"/>
+      </svg>
+      <span>DeepSeek Harness plugin</span>
+    </div>
+    <h1>MCP tool calls,<br><span class="accent">approved one by one.</span></h1>
+    <p class="tagline">dsh-mcp-approval gates every <b>mcp__*</b> tool by default — one-shot prompts, per-tool switches, no server list to maintain.</p>
+    <div class="pills">
+      <span class="pill hi">Default-deny mcp__*</span>
+      <span class="pill">One-shot approval</span>
+      <span class="pill">Visual config page</span>
+      <span class="pill">MIT</span>
+    </div>
+  </div>
+  <div class="card">
+    <div class="kicker"><span class="dot"></span>Approval required</div>
+    <div class="tool">mcp__github__delete_repository</div>
+    <div class="meta">Only bounded target fields are summarized — <b>arguments stay out of the prompt</b>.</div>
+    <div class="buttons">
+      <div class="btn approve">Approve</div>
+      <div class="btn deny">Deny</div>
+    </div>
+    <div class="foot">Applies to this call only</div>
+  </div>
+</body>
+</html>
