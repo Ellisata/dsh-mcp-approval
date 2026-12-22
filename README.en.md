@@ -38,6 +38,16 @@ In DSH open **Plugins > Add plugin** and enter the GitHub repository address `ht
 
 In DSH open **Plugins > Add plugin** and enter the npm package name `dsh-mcp-approval` (optionally with a version, e.g. `dsh-mcp-approval@0.1.0`) to install it online; for networks in mainland China you can switch the Registry to the npmmirror mirror in the install dialog. npm package: <https://www.npmjs.com/package/dsh-mcp-approval>.
 
+## Version compatibility
+
+The plugin declares its supported DSH version range via `engines.dsh` in `package.json`:
+
+| Plugin version | Required DSH version | Node.js | Notes |
+|---|---|---|---|
+| `0.1.0` | `^0.3.0-rc.4` | `>=22` | First public release |
+
+`^0.3.0-rc.4` means DSH `0.3.0-rc.4` or newer and below `0.4.0` (including `0.3.x`).
+
 ## Configuration
 
 No configuration is needed by default: every MCP call asks. Override the plugin row in the profile patch to refine the policy:

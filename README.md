@@ -38,6 +38,16 @@
 
 在 DSH 中打开 **Plugins > Add plugin**，输入 npm 包名 `dsh-mcp-approval`（可带版本，如 `dsh-mcp-approval@0.1.0`）即可在线安装；国内网络可在安装界面把 Registry 切换为 npmmirror 镜像。npm 包地址：<https://www.npmjs.com/package/dsh-mcp-approval>。
 
+## 版本兼容
+
+插件通过 `package.json` 的 `engines.dsh` 声明所支持的 DSH 版本范围：
+
+| 插件版本 | 要求的 DSH 版本 | Node.js | 说明 |
+|---|---|---|---|
+| `0.1.0` | `^0.3.0-rc.4` | `>=22` | 首个公开版本 |
+
+`^0.3.0-rc.4` 表示支持 DSH `0.3.0-rc.4` 及以上、低于 `0.4.0` 的版本（含 `0.3.x`）。
+
 ## 配置
 
 默认无需配置：所有 MCP 工具都会询问。可在 profile patch 中覆盖插件行：
