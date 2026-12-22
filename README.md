@@ -3,27 +3,35 @@
 [![CI](https://github.com/Ellisata/dsh-mcp-approval/actions/workflows/ci.yml/badge.svg)](https://github.com/Ellisata/dsh-mcp-approval/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-An MCP tool approval gate for DeepSeek Harness that adds a one-shot user approval prompt before matching MCP tool calls. Its configuration page lists managed MCP servers with live connection status, then shows the tools of the selected server. The policy stays server-agnostic and gateway-independent: **every MCP tool is gated by default**, whatever server provides it.
+简体中文 | [English](README.en.md)
 
-The package, plugin row, Client module, and Host route all use the `dsh-mcp-approval` name.
+面向 DeepSeek Harness 的 MCP 工具审批插件：在匹配规则的 MCP 工具调用前弹出一次性确认。**默认拦截所有 MCP 工具（`mcp__*`）**，无需维护工具名单；策略不绑定任何服务器或网关。附带可视化配置页面，可查看受管服务器状态并逐工具设置。
 
-## Behavior
+## 功能
 
-- A per-tool entry in `toolOverrides` decides first: `ask` requires approval, `allow` runs without a prompt.
-- Without an override, a tool asks for approval before dispatch when its real public name or its displayed single-underscore alias matches `confirmPatterns`, unless either name matches `exemptPatterns`.
-- Default `confirmPatterns` is `mcp__*`, so every MCP tool from every server is gated automatically. Native non-MCP tools pass through by default.
-- No code or list update is needed when an MCP server adds, renames, or removes tools. New and renamed MCP tools are gated automatically.
-- Patterns match the full tool name and accept both spellings: the real DSH name such as `mcp__github__search` and the displayed alias `mcp_github_search`. `*` matches any run of characters (including none) and `?` matches exactly one character. Matching is whole-name and case-sensitive.
-- Description labels (`[read]`, `[probe]`, `[write]`) and any other description text do not affect the decision.
-- Existing deny, cancel, and ask decisions from other policy listeners are preserved.
-- A grant is `allowed-once`; every new gated call asks again.
-- The prompt includes a bounded, non-secret target summary such as `fileName=...`, `path=...`, or `items[1]` when those fields are present. The persisted approval `reason` contains only the tool name.
-- Requires the session approval policy to allow prompts. If the policy is `never`, gated calls are rejected without a prompt.
-- Turning the plugin off or removing the bundle restores direct MCP tool calls.
+- 默认拦截所有 MCP 工具；批准仅对当次调用生效，每次调用都会重新询问。
+- 三个 volatile 配置字段：`confirmPatterns`、`exemptPatterns`、`toolOverrides`，保存后下一次匹配调用即生效。
+- 模式匹配支持 `*`/`?`，同时接受真实名称 `mcp__server__tool` 和界面显示别名 `mcp_server_tool`。
+- 保留其他策略监听器的 deny/cancel/ask 决策；会话审批策略为 `never` 时受控调用直接拒绝。
+- 配置页面显示受管 MCP 服务器的实时状态，支持搜索、筛选、逐工具开关与高级规则编辑；可从主设置或插件详情进入同一页面。
+- 关闭插件或移除 bundle 即恢复 MCP 工具直接调用。
 
-## Configuration
+## 安装
 
-With no configuration, every MCP call asks. Override the plugin row in the profile patch to narrow or refine the policy:
+需要 DSH `^0.3.0-rc.4`（见 `package.json` 的 `engines.dsh`），开发和测试需要 Node.js 22+。
+
+```bash
+git clone https://github.com/Ellisata/dsh-mcp-approval.git
+cd dsh-mcp-approval
+npm install
+npm test
+```
+
+通过 **Plugins > Add plugin** 或 `plugin_manager` 的 `install_bundle` 将 `dsh-mcp-approval` 目录安装为本地 DSH 插件 bundle，对该 profile 下所有会话生效。
+
+## 配置
+
+默认无需配置：所有 MCP 工具都会询问。可在 profile patch 中覆盖插件行：
 
 ```yaml
 - id: dsh-mcp-approval
@@ -33,128 +41,53 @@ With no configuration, every MCP call asks. Override the plugin row in the profi
       - "mcp__github__delete_*"
     exemptPatterns:
       - "mcp__demo__demo_list"
-      - "mcp__demo__demo_surface"
 ```
 
-| Field | Default | Meaning |
+| 字段 | 默认值 | 说明 |
 |---|---|---|
-| `confirmPatterns` | `['mcp__*']` | Tool-name glob patterns that require approval. Set it to `[]` to gate nothing. |
-| `exemptPatterns` | `[]` | Trusted tool-name glob patterns that never ask. Evaluated after `confirmPatterns`, so an exemption wins. |
-| `toolOverrides` | `[]` | Exact per-tool decisions: `{ name, mode: 'ask' or 'allow' }`. These take precedence over both pattern lists. The visual page edits this field. |
+| `confirmPatterns` | `['mcp__*']` | 需要确认的工具名通配模式；设为 `[]` 表示不拦截。 |
+| `exemptPatterns` | `[]` | 免确认的受信任模式，优先于确认模式。 |
+| `toolOverrides` | `[]` | 精确单项设置 `{ name, mode: 'ask' \| 'allow' }`，优先级最高；由可视化页面维护。 |
 
-More examples:
+示例：
 
-- **Gate only one server:** `confirmPatterns: ["mcp__demo__*"]`. Other MCP servers and native tools pass.
-- **Gate selected tools across servers:** `confirmPatterns: ["mcp__github__create_issue", "mcp__db__drop_*"]`.
-- **Keep the default gate but skip trusted read-only tools:** `exemptPatterns: ["mcp__github__get_*", "mcp__demo__demo_list"]`.
-- **Gate a native tool too:** add its exact name, for example `confirmPatterns: ["mcp__*", "pwsh"]`.
+- 只拦截某台服务器：`confirmPatterns: ["mcp__demo__*"]`
+- 跳过受信任的只读工具：`exemptPatterns: ["mcp__github__get_*"]`
+- 连原生工具一起拦截：`confirmPatterns: ["mcp__*", "pwsh"]`
 
-Keep exemption patterns narrow. For example, `mcp__github__*` exempts every current and future GitHub MCP tool. When a server is renamed, update only the patterns that explicitly contain that server name; the default `mcp__*` pattern needs no update.
+豁免模式要尽量窄：`mcp__server__*` 这样的宽模式会信任该服务器当前及未来新增的所有工具。
 
-## Visual configuration
+## 可视化配置
 
-Open **Plugins**, open the installed **dsh-mcp-approval** bundle, scroll to its component row, and select the row title to open the configuration page. The page reads the managed MCP server roster from DSH's `mcpManager` and the tools currently visible to the Host (globally or in a live agent session).
+同一配置页面有两个入口，共用同一份配置和表单状态：
 
-- The page uses DSH's own theme tokens for a layered card treatment: panels have a `border-l4` outline on a raised surface with a soft shadow, server cards sit on a lighter module tray with `border-l3` outlines, and row separators use the subtler `border-l2`. Selected servers add a brand-colored ring and tint, while edges, filters and advanced-rule fields use the stronger control outline. This keeps hierarchy legible in both light and dark themes.
-- **MCP servers** appears first. Each server card shows its live status: **Online**, **Connecting**, **Waiting for credentials**, **Waiting for authorization**, **Disabled**, **Offline**, **Offline (error)**, **Offline (no response)**, or **Status unknown**. The header summarizes the total and online server counts; only **Online** counts as online. DSH's internal `reconnecting` and `closed` states are both presented as plain **Offline**, so an unreachable server never looks like it is permanently "reconnecting". Offline and disabled configured servers remain listed so their state is visible.
-- Select a server card to scope the **MCP tools** panel to that server. The first online server is selected by default; an existing selection is kept across refreshes. Only an **Online** server exposes its tools for editing: residual tools reported for a server that is offline, disabled, connecting, or waiting for credentials/authorization stay hidden until it reconnects and the page is refreshed. The panel then explains the server state, or notes that an online server simply offers no tools.
-- Tool rows use a simplified **single-underscore prefix**: `mcp__demo__demo_check_health` is shown as `mcp_demo_demo_check_health`. Only the two prefix connectors change; the server's raw tool name is kept as-is, including any underscores it already contains.
-- Search by tool name or description, and filter by **Ask first**, **Run directly**, or **All**.
-- Use the switch on each row to choose whether that tool asks before running. A changed switch is an exact `toolOverrides` entry and takes precedence over the wildcard rules. Settings for tools on other servers remain saved when you switch the selected server.
-- A row with a **Custom** badge can return to its pattern rule with **Use rule**. **Clear all per-tool settings** removes all overrides without touching the patterns.
-- **Advanced: pattern rules** exposes `confirmPatterns` and `exemptPatterns` as one-entry-per-line lists. Either spelling works there: for example `mcp_demo_*` and `mcp__demo__*` both target every `demo` tool, and the live preview uses the same dual matching as the Host policy.
-- **Save** writes only the fields that changed, in one revision-fenced update; **Discard** drops staged edits.
-- **Refresh** stays available in the **MCP servers** header, including when no servers are configured. Opening the page and selecting **Refresh** ask the Host to read the roster again and give managed offline servers a fresh connection attempt, whether DSH recorded them as `failed`, `closed`, or stuck in `reconnecting`. The catalog summary is a live status region, and focus returns to this header control after a retry. New tools have no override and follow the pattern rules, which ask by default.
+- **主设置**：左下角账号菜单 → **设置** → **MCP 工具审批**
+- **插件管理**：**Plugins > dsh-mcp-approval > 组件行**
 
-The Host serves `{ ok: true, servers, tools }` from its authenticated `GET /dsh-mcp-approval/tools` route. Each server has `name`, `state`, `online`, `configured`, and `source`; each tool has `name`, `description`, and its `server`. The GET reads `mcpManager.list()` and never restarts a server. For connected managed Streamable HTTP servers it also runs DSH's own bounded `mcpManager.probe` at most once every ten seconds (see below); stdio servers and servers whose transport cannot be determined rely on the manager's status alone. If no manager is available but static `mcp-client` tools are visible, their namespaces still become discovered server entries (marked `source: "tools"`). All configuration writes still use DSH's own configuration form with its permission and revision checks. A profile without a Web host keeps the approval gate working but has no visual page.
+- **MCP 服务器** 区显示每台受管服务器的实时状态：在线、连接中、等待凭据、等待授权、已停用、离线、离线（异常）、离线（无响应）或状态未知。
+- 选中 **在线** 服务器后，**MCP 工具** 区列出其工具；可搜索、按 **需确认** / **直接放行** / **全部** 筛选，并用开关逐个设置。
+- **高级：通配模式规则** 可编辑 `confirmPatterns` 与 `exemptPatterns`；**保存** 只写入改动字段，**放弃更改** 丢弃暂存修改。
+- 打开页面与加载失败后的 **重试** 只通过 `GET /dsh-mcp-approval/tools` 读取目录，不会改变服务器状态。**刷新** 会调用 `POST /dsh-mcp-approval/refresh` 重新读取服务器列表，并让离线服务器重新尝试连接；页面打开期间每两秒轮询一次，变化时自动更新。
 
-The configuration page loads and refreshes through the authenticated `POST /dsh-mcp-approval/refresh` route. DSH's `mcp-client` keeps automatic retrying only while reconnection remains in its budget; after the status becomes `failed` (for example `gave-up`), it does not notice that the endpoint has returned. A `reconnecting` instance can also be waiting on a long backoff or a stale retry timer. The refresh route therefore calls `mcpManager.restart(name)` for managed entries currently in `failed`, `closed`, or `reconnecting`, then waits up to five seconds for their first connection attempt to settle before returning the same catalog shape. Connected, already connecting, disabled, and credential/authorization-waiting servers are not restarted. After that recovery step the route forces a fresh connectivity verification. A restart error for one server is isolated and the other servers are still refreshed.
+Host 通过需要鉴权的 `GET /dsh-mcp-approval/tools` 与 `POST /dsh-mcp-approval/refresh` 路由向页面提供数据；没有 Web 主机的 profile 仍可使用审批拦截，只是没有可视化页面。
 
-While the configuration page is open and ready, it polls the `GET /dsh-mcp-approval/tools` route every two seconds and updates only when server or tool data changed. This keeps the page synchronized without a manual refresh: a server that recovers becomes **Online** and shows its tools automatically, while a retry that exhausts DSH's budget becomes **Offline (error)**. DSH's `reconnecting` state is presented as **Offline**, never as online or as a perpetual "Reconnecting" label. Selecting **Refresh** or reopening the page also gives a `reconnecting` server a fresh attempt immediately instead of leaving it on a long or stalled retry timer. Poll failures keep the last good snapshot; this is local polling, not a server-push stream.
+## 安全说明
 
-### Stale Streamable HTTP connections
+- 确认提示仅摘要有限的通用目标字段（`method`、`path`、`protocol`、`protocolName`、`jobId`、`fileName`、`code`、`name`、`id` 及 `items`/`ids` 数量），其他参数不会进入提示；持久化的 `reason` 只有工具名。
+- 路由依赖 DSH Web 主机的鉴权与来源保护，插件不实现独立鉴权层，请勿将 Web 主机暴露给不受信任的网络。
+- 刷新路由可能重启处于 `failed`/`closed`/`reconnecting` 的受管服务器，不会修改服务器配置，也不会重启已连接、已停用或等待凭据/授权的服务器。
+- 本插件是审批拦截而非数据隐私控制：被豁免或允许的工具无论返回什么都会直接执行。
 
-After the initial handshake, DSH's `mcp-client` has no periodic liveness check. When a Streamable HTTP MCP server is stopped while idle, the client receives no close event and `mcpManager.list()` can keep reporting `connected` even though the endpoint is gone. Trusting that cached state alone made the page show **Online** indefinitely.
+更多策略语义、连通性校验与历史变更见 [CHANGELOG.md](CHANGELOG.md)。
 
-To catch this without restarting a live server or spawning a duplicate stdio process, the Host checks only managed servers whose transport is `streamable-http` and whose manager state is currently `connected`. Every ten seconds at most, it calls `mcpManager.probe` with a three-second budget, one listing page, and one tool name; DSH's probe opens a separate temporary MCP session, reads one page of tool names, and closes it. A failed probe is shown as **Offline (no response)** with `online: false`; its tools stay hidden exactly like other offline states, while saved overrides are preserved. A later successful probe restores **Online** automatically. This verification does not restart the manager instance and an inconclusive probe error leaves the previous state untouched. Stdio servers are never probed because their child process exit already closes the transport; servers whose transport is unknown continue to use DSH's manager status.
+## 排查问题
 
-All three policy fields are DSH volatile config fields. A saved visual change applies to the next matching tool call without reloading the plugin.
+设置环境变量 `DSH_MCP_APPROVAL_DEBUG=1` 后，插件会把降级吞掉的宿主错误以 `[dsh-mcp-approval]` 前缀输出到 stderr，并在 `/dsh-mcp-approval/tools` 与 `/dsh-mcp-approval/refresh` 的响应中附带 `diagnostics` 字段（各阶段最近错误与计数）。默认关闭，不影响正常运行。
 
-### Tool name display and pattern rules
+## 开发与贡献
 
-The simplified prefix is the name users see in the configuration page. To avoid forcing ordinary users to translate what they see back into DSH's internal spelling, `confirmPatterns` and `exemptPatterns` accept both `mcp_<server>_<rawName>` and `mcp__<server>__<rawName>` and apply the same matching logic on the Host and in the page preview. For example, both `mcp_demo_*` and `mcp__demo__*` target all tools on server `demo`; an exemption such as `mcp_demo_demo_read_*` also overrides a canonical confirm pattern.
+欢迎提交 issue 和 pull request；提交前请运行 `npm install` 和 `npm test`（Node.js 22+）。`client.js` 由 `src/client/` 经 esbuild 构建（`npm run build`，`npm test` 也会先构建）。发现安全漏洞请通过仓库的 GitHub Security Advisories 私密报告。
 
-Existing configurations need no migration: default `confirmPatterns: ["mcp__*"]`, saved canonical patterns, and approval prompts keep their real names. Per-tool switches still store exact canonical names in `toolOverrides` (the page displays `mcp_demo_demo_check_health`, while the override is `{ "name": "mcp__demo__demo_check_health", "mode": "ask" }`). Search and rule matching accept either spelling. For server names that themselves contain `__`, the Host resolves the longest matching managed server name so aliases remain unambiguous.
-
-### Why read-only tools are not detected automatically
-
-The current DSH MCP bridge does not forward MCP read-only annotations or server identity metadata to `tools/pre-execute`, and a description's `[read]` label is authored text rather than an enforceable permission. This plugin therefore fails closed: all MCP tools ask by default, and you may explicitly exempt trusted names or patterns. A server's added tool can never become approval-free merely because its description claims it is read-only.
-
-### Renamed from gateway-approval-gate
-
-Earlier builds used the package and plugin row name `gateway-approval-gate`. The configuration fields are unchanged, but the Host route moved to `/dsh-mcp-approval/tools`. Remove the old bundle, install this directory as `dsh-mcp-approval`, and move any row configuration to the new `dsh-mcp-approval` row.
-
-### Upgrade from 1.1.0
-
-1.1.0 exposed `serverNames`, `readOnlyTools`, and `additionalReadOnlyTools` tied to one gateway's tool catalog. Those fields were removed in 2.0.0.
-
-- The default now asks for every MCP tool, including read-only ones.
-- Use `confirmPatterns` to limit confirmation to specific servers/tools.
-- Use `exemptPatterns` for trusted tools that should not ask. The old built-in read-only list is intentionally not carried forward as a default because it tied the plugin to one gateway version.
-
-## Limitations
-
-- This is an approval gate, not a read-data privacy control. An exempted tool runs without asking regardless of what data it returns.
-- Pattern matching is based on tool names only. A broad pattern such as `*` or `mcp__server__*` trusts all matching tools, including tools the server adds later.
-- Native non-MCP tools are not gated unless you add them to `confirmPatterns`.
-- The visual tool list only shows MCP tools currently known to the Host. Per-tool overrides for temporarily disconnected tools are preserved, but those tools are hidden while the server is not online and reappear automatically when the connection recovers. Status updates come from polling every two seconds while the page is open, so changes can lag by up to roughly one poll interval. Native-tool overrides must be edited in configuration.
-- A `never` approval policy rejects gated calls. This plugin does not override that policy.
-- This plugin does not change MCP servers and does not bypass their own safety checks.
-
-## Install
-
-Requires DSH `^0.3.0-rc.4` (declared in `engines.dsh` in `package.json`), and Node.js 22 or newer for development and tests.
-
-Clone this repository and install the `dsh-mcp-approval` directory as a local DSH plugin bundle from **Plugins > Add plugin**, or with `plugin_manager` `install_bundle`. It affects every session in the profile.
-
-```bash
-git clone https://github.com/Ellisata/dsh-mcp-approval.git
-cd dsh-mcp-approval
-npm install
-npm test
-```
-
-## Verify
-
-Run the automated tests with Node.js 22 or newer:
-
-```bash
-npm install
-npm test
-```
-
-The tests cover default gating of every MCP tool, server-agnostic matching, glob semantics, dual single-underscore/canonical pattern matching on both Host and page preview, per-server/per-tool configuration, override precedence, MCP server status and tool attribution, active connectivity verification for stale Streamable HTTP connections, the catalog route, bounded reconnect recovery for failed, closed, and reconnecting servers, client catalog normalization and change detection for live status updates, simplified display names, default-server selection, matching locale dictionaries, preservation of other policy decisions, private prompt summaries, and registration order.
-
-Manual check:
-
-1. Call any MCP tool through the assistant. A prompt should name the full MCP tool and include a safe target summary when available.
-2. Rejecting must leave the tool unexecuted; allowing once must let only that single call proceed.
-3. With approval policy `never`, a gated call must be rejected without a prompt.
-4. In **Plugins > dsh-mcp-approval > component row**, confirm the **MCP servers** section appears above **MCP tools**, each configured server shows its connection state, and selecting a different server changes which tools are listed.
-5. Change one tool of the selected server to **Run directly**, save, and confirm the switch survives reopening the page and selecting another server. With approval policy `ask`, that tool should run without a prompt while another MCP tool still asks.
-
-## Security
-
-- Approval prompts summarize only a bounded set of generic target fields: `method`, `path`, `protocol`, `protocolName`, `jobId`, `fileName`, `code`, `name`, `id`, and item counts for `items` and `ids`. All other arguments are omitted from the prompt, and the persisted `reason` contains only the tool name.
-- The Host routes `GET /dsh-mcp-approval/tools` and `POST /dsh-mcp-approval/refresh` are registered on DSH's Web host and rely on the host's authentication and origin protections. The plugin implements no separate authentication layer, so keep the Web host authenticated and do not expose it to untrusted networks.
-- The refresh route may call `mcpManager.restart` for managed servers in `failed`, `closed`, or `reconnecting` state. It never modifies server configuration and never restarts connected, disabled, or credential/authorization-waiting servers.
-- The plugin does not store tool arguments or server credentials; the catalog exposes only server names, states, and tool names with short descriptions.
-- Please report vulnerabilities privately through the repository's GitHub Security Advisories.
-
-## Contributing
-
-Issues and pull requests are welcome. Run `npm install` and `npm test` (Node.js 22+) before submitting a change. See [CHANGELOG.md](CHANGELOG.md) for release notes.
-
-## License
+## 许可证
 
 [MIT](LICENSE) © Ellisata

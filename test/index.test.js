@@ -251,6 +251,35 @@ test('toolOverrides take precedence over both pattern lists', () => {
   assert.equal(isToolCovered('pwsh', nativeOverride), true)
 })
 
+test('toolOverrides keyed by the display alias apply to the real tool name', () => {
+  const gate = createGate({
+    confirmPatterns: ['mcp__*'],
+    toolOverrides: [
+      { name: 'mcp_demo_demo_read', mode: 'allow' },
+      { name: 'mcp_my__server_run', mode: 'allow' },
+    ],
+  }, { serverNames: ['my__server'] })
+  assert.equal(isToolCovered('mcp__demo__demo_read', gate), false)
+  assert.equal(isToolCovered('mcp__my__server__run', gate), false)
+  assert.equal(isToolCovered('mcp__my__server__other', gate), true)
+
+  // When both spellings are configured, the real-name entry wins.
+  const bothSpellings = createGate({
+    toolOverrides: [
+      { name: 'mcp_demo_demo_read', mode: 'ask' },
+      { name: 'mcp__demo__demo_read', mode: 'allow' },
+    ],
+  })
+  assert.equal(isToolCovered('mcp__demo__demo_read', bothSpellings), false)
+
+  // Alias entries only resolve for the tool they alias.
+  const unrelated = createGate({
+    confirmPatterns: [],
+    toolOverrides: [{ name: 'mcp_demo_demo_read', mode: 'ask' }],
+  })
+  assert.equal(isToolCovered('mcp__demo__other', unrelated), false)
+})
+
 test('existing non-allow decisions are returned unchanged', () => {
   for (const decision of [
     { kind: 'deny', reason: 'other policy' },
@@ -668,6 +697,32 @@ test('catalog route verifies connected HTTP servers, caches for the poll interva
   assert.deepEqual(JSON.parse(refreshed.body).servers, [{
     name: 'http', state: 'connected', online: true, configured: true, source: 'managed',
   }])
+})
+
+test('concurrent forced refreshes share one connectivity probe', async () => {
+  const servers = [{ name: 'http', configured: true, status: { state: 'connected', toolCount: 1 } }]
+  const probes = []
+  let release
+  const gate = new Promise(resolve => { release = resolve })
+  const manager = {
+    list: () => servers,
+    registrations: new Map([['http', { transport: 'streamable-http' }]]),
+    async probe(name) {
+      probes.push(name)
+      await gate
+      return { ok: true }
+    },
+  }
+  const ctx = managedContext(servers, manager, [])
+  apply(ctx, {})
+  const response = () => ({ writeHead() {}, end() {} })
+  const refresh = ctx.registrations[1]
+  const first = refresh.handler({ method: 'POST' }, response())
+  const second = refresh.handler({ method: 'POST' }, response())
+  await new Promise(resolve => setTimeout(resolve, 0))
+  release()
+  await Promise.all([first, second])
+  assert.equal(probes.length, 1)
 })
 
 test('apply registers an authenticated read-only catalog route and a separate refresh route', async () => {
