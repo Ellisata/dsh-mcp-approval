@@ -9,7 +9,7 @@
 
 面向 DeepSeek Harness 的 MCP 工具审批插件：在匹配规则的 MCP 工具调用前弹出一次性确认。**默认拦截所有 MCP 工具（`mcp__*`）**，无需维护工具名单；策略不绑定任何服务器或网关。附带可视化配置页面，可查看受管服务器状态并逐工具设置。
 
-![MCP 工具审批设置页：服务器在线状态与逐工具开关](docs/screenshots/settings-page.zh.png)
+![审批弹窗：调用 MCP 工具前的一次性确认，拒绝或允许一次](docs/screenshots/approval-prompt.zh.png)
 
 ## 功能
 
@@ -78,6 +78,8 @@
 豁免模式要尽量窄：`mcp__server__*` 这样的宽模式会信任该服务器当前及未来新增的所有工具。
 
 ## 可视化配置
+
+![MCP 工具审批设置页：服务器在线状态与逐工具开关](docs/screenshots/settings-page.zh.png)
 
 同一配置页面有两个入口，共用同一份配置和表单状态：
 

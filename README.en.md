@@ -9,7 +9,7 @@ English | [简体中文](README.md)
 
 An MCP tool approval gate for DeepSeek Harness: shows a one-shot approval prompt before matching MCP tool calls. **Every MCP tool (`mcp__*`) is gated by default** with no tool list to maintain, and the policy is not bound to any server or gateway. Includes a visual configuration page showing managed server status and per-tool settings.
 
-![MCP tool approvals settings page: live server status and per-tool switches](docs/screenshots/settings-page.en.png)
+![Approval prompt: one-shot confirmation before an MCP tool call — Reject or Allow once](docs/screenshots/approval-prompt.en.png)
 
 ## Features
 
@@ -78,6 +78,8 @@ Examples:
 Keep exemption patterns narrow: a broad pattern like `mcp__server__*` trusts every current and future tool on that server.
 
 ## Visual configuration
+
+![MCP tool approvals settings page: live server status and per-tool switches](docs/screenshots/settings-page.en.png)
 
 The same configuration page has two entrances that share one configuration and form state:
 
