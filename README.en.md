@@ -24,30 +24,19 @@ An MCP tool approval gate for DeepSeek Harness: shows a one-shot approval prompt
 
 Requires DSH `^0.3.0-rc.4` (see `engines.dsh` in `package.json`).
 
-**Option 1: Download the release zip (recommended, no Node.js needed)**
+**Option 1: Install online from the GitHub address (recommended)**
+
+In DSH open **Plugins > Add plugin** and enter the GitHub repository address `https://github.com/Ellisata/dsh-mcp-approval` (or `Ellisata/dsh-mcp-approval`, `github:Ellisata/dsh-mcp-approval`); the plugin manager pulls and installs it from GitHub automatically.
+
+**Option 2: Download the release zip (no Node.js needed, installs offline)**
 
 1. Download `dsh-mcp-approval-<version>.zip` from [Releases](https://github.com/Ellisata/dsh-mcp-approval/releases/latest) (runtime dependencies are bundled, so it installs offline).
 2. Unzip it anywhere; you get a `dsh-mcp-approval-<version>/` folder.
 3. In DSH open **Plugins > Add plugin** and select that folder (or use `plugin_manager` `install_bundle` to install it as a local plugin bundle). It affects every session in the profile.
 
-**Option 2: Install from npm**
+**Option 3: Install from npm**
 
-Add the dependency to your profile's `package.json` and list it in the bundle list:
-
-```json
-{
-  "dependencies": {
-    "dsh-mcp-approval": "^0.1.0"
-  },
-  "dsh": {
-    "profile": {
-      "bundles": ["...", "dsh-mcp-approval"]
-    }
-  }
-}
-```
-
-Then run `pnpm install` in the profile directory and restart DSH. npm package: <https://www.npmjs.com/package/dsh-mcp-approval>.
+In DSH open **Plugins > Add plugin** and enter the npm package name `dsh-mcp-approval` (optionally with a version, e.g. `dsh-mcp-approval@0.1.0`) to install it online; for networks in mainland China you can switch the Registry to the npmmirror mirror in the install dialog. npm package: <https://www.npmjs.com/package/dsh-mcp-approval>.
 
 ## Configuration
 

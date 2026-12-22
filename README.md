@@ -24,30 +24,19 @@
 
 需要 DSH `^0.3.0-rc.4`（见 `package.json` 的 `engines.dsh`）。
 
-**方式一：下载 Release 包（推荐，无需 Node.js）**
+**方式一：通过 GitHub 地址在线安装（推荐）**
+
+在 DSH 中打开 **Plugins > Add plugin**，输入 GitHub 仓库地址 `https://github.com/Ellisata/dsh-mcp-approval`（或 `Ellisata/dsh-mcp-approval`、`github:Ellisata/dsh-mcp-approval`），插件管理器会自动从 GitHub 拉取并安装。
+
+**方式二：下载 Release 包（无需 Node.js，可离线安装）**
 
 1. 从 [Releases](https://github.com/Ellisata/dsh-mcp-approval/releases/latest) 下载 `dsh-mcp-approval-<版本>.zip`（已内置运行依赖，可离线安装）。
 2. 解压到任意目录，得到 `dsh-mcp-approval-<版本>/` 文件夹。
 3. 在 DSH 中打开 **Plugins > Add plugin**，选择该文件夹（或通过 `plugin_manager` 的 `install_bundle` 安装为本地插件 bundle）。插件对该 profile 下所有会话生效。
 
-**方式二：从 npm 安装**
+**方式三：从 npm 安装**
 
-在 profile 的 `package.json` 中加入依赖并列入 bundle 列表：
-
-```json
-{
-  "dependencies": {
-    "dsh-mcp-approval": "^0.1.0"
-  },
-  "dsh": {
-    "profile": {
-      "bundles": ["...", "dsh-mcp-approval"]
-    }
-  }
-}
-```
-
-然后在 profile 目录运行 `pnpm install` 并重启 DSH。npm 包地址：<https://www.npmjs.com/package/dsh-mcp-approval>。
+在 DSH 中打开 **Plugins > Add plugin**，输入 npm 包名 `dsh-mcp-approval`（可带版本，如 `dsh-mcp-approval@0.1.0`）即可在线安装；国内网络可在安装界面把 Registry 切换为 npmmirror 镜像。npm 包地址：<https://www.npmjs.com/package/dsh-mcp-approval>。
 
 ## 配置
 
