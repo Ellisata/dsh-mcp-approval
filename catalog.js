@@ -200,13 +200,21 @@ export async function refreshMcpCatalog(ctx, options = {}) {
       const timeoutMs = Number.isFinite(options.timeoutMs)
         ? Math.max(0, options.timeoutMs)
         : DEFAULT_RECOVERY_TIMEOUT_MS
+      // AbortSignal.timeout() uses an unref'd timer, so a pending settlement
+      // could stall forever when nothing else keeps the event loop alive
+      // (e.g. under node --test). A ref'd timer guarantees the abort fires.
+      const controller = new AbortController()
+      let timer
       try {
-        const signal = timeoutMs > 0 ? AbortSignal.timeout(timeoutMs) : AbortSignal.abort()
-        await waitForSettled(manager, signal)
+        if (timeoutMs > 0) timer = setTimeout(() => controller.abort(), timeoutMs)
+        else controller.abort()
+        await waitForSettled(manager, controller.signal)
       } catch (error) {
         // A timed-out or interrupted wait still returns the latest observable
         // statuses below; it never hides the catalog itself.
         diagnosticsFor(ctx).record('mcp-settle', error)
+      } finally {
+        clearTimeout(timer)
       }
     }
   }
