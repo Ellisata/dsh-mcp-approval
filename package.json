@@ -1,0 +1,63 @@
+{
+  "name": "dsh-mcp-approval",
+  "version": "2.5.1",
+  "description": "Asks for approval before configured MCP tool calls, with every MCP tool gated by default.",
+  "license": "MIT",
+  "author": "Ellisata",
+  "homepage": "https://github.com/Ellisata/dsh-mcp-approval#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ellisata/dsh-mcp-approval.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Ellisata/dsh-mcp-approval/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "mcp",
+    "approval",
+    "security"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@deepseek-ai/schemastery": "~3.20.1"
+  },
+  "engines": {
+    "dsh": "^0.3.0-rc.4",
+    "node": ">=22"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-plugin-manager"
+      ]
+    }
+  }
+}

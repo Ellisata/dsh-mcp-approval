@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "dsh-mcp-approval",
+    "description": "Asks for one-shot user approval before matching MCP tool calls. The configuration page lists MCP servers with their live connection status first, then filters tools by the selected server. Tool rows use a simplified single-underscore prefix mcp_server_tool so each can ask first or run directly. confirmPatterns and exemptPatterns accept both the displayed single-underscore names and the real double-underscore names. Every MCP tool (mcp__*) is gated by default; refine the policy with toolOverrides. When the session approval policy is never, gated calls are rejected. Turn this plugin off to restore direct MCP tool calls."
+  }
+}
