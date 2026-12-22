@@ -59,6 +59,11 @@ jobs:
           mkdir -p staging
           tar -xzf "dsh-mcp-approval-${VERSION}.tgz" -C staging
           mv staging/package "staging/dsh-mcp-approval-${VERSION}"
+          # Bundle production dependencies so the zip can be installed offline;
+          # npm pack never includes node_modules.
+          cp package-lock.json "staging/dsh-mcp-approval-${VERSION}/package-lock.json"
+          (cd "staging/dsh-mcp-approval-${VERSION}" && npm ci --omit=dev --ignore-scripts --no-audit --no-fund)
+          rm "staging/dsh-mcp-approval-${VERSION}/package-lock.json"
           (cd staging && zip -r "../dsh-mcp-approval-${VERSION}.zip" "dsh-mcp-approval-${VERSION}")
           ls -la ./*.tgz ./*.zip
       - name: Publish to npm
