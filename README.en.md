@@ -9,7 +9,7 @@ English | [简体中文](README.md)
 
 An MCP tool approval gate for DeepSeek Harness: shows a one-shot approval prompt before matching MCP tool calls. **Every MCP tool (`mcp__*`) is gated by default** with no tool list to maintain, and the policy is not bound to any server or gateway. Includes a visual configuration page showing managed server status and per-tool settings.
 
-![MCP tool approvals settings page: live server status and per-tool switches](https://raw.githubusercontent.com/Ellisata/dsh-mcp-approval/main/docs/screenshots/settings-page.en.png)
+![MCP tool approvals settings page: live server status and per-tool switches](docs/screenshots/settings-page.en.png)
 
 ## Features
 

@@ -9,7 +9,7 @@
 
 面向 DeepSeek Harness 的 MCP 工具审批插件：在匹配规则的 MCP 工具调用前弹出一次性确认。**默认拦截所有 MCP 工具（`mcp__*`）**，无需维护工具名单；策略不绑定任何服务器或网关。附带可视化配置页面，可查看受管服务器状态并逐工具设置。
 
-![MCP 工具审批设置页：服务器在线状态与逐工具开关](https://raw.githubusercontent.com/Ellisata/dsh-mcp-approval/main/docs/screenshots/settings-page.zh.png)
+![MCP 工具审批设置页：服务器在线状态与逐工具开关](docs/screenshots/settings-page.zh.png)
 
 ## 功能
 
