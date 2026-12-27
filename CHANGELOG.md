@@ -6,6 +6,26 @@ All notable changes to dsh-mcp-approval are documented here, following
 [Semantic Versioning](https://semver.org/). Chinese entries come first under
 each release, followed by English entries.
 
+## [未发布]
+
+### 改进
+
+- **更易读的审批提示**：提示把工具名拆成服务器与工具两部分，并标注操作类型（读取 / 写入 / 删除 / 调用，由工具名、`method` 或 `[read]`/`[write]`/`[delete]` 描述标签推断，仅作阅读提示）；目标摘要改用通用规则（最多 5 项、180 字符）：原始值 `key=value`，纯对象最多展开两层为 `parent.child=value`，数组显示 `key[数量]`；键名含敏感词（`password`、`token`、`secret`、`key`、`auth`、`session` 等）的参数在任意层级都不展示；未展示的顶层参数以数量提示（如「另有 2 个参数未展示」）而非静默省略。
+
+### 兼容性
+
+- **兼容 DSH `0.4.0-rc.1`**：`engines.dsh` 更新为 `^0.3.0-rc.4 || ^0.4.0-rc.1`，在继续支持 DSH `0.3.x` 的同时可在 DSH `0.4.0-rc.1` 上安装并激活（此前 `^0.3.0-rc.4` 会被 DSH 0.4 的版本兼容检查拒绝）。已对照 0.4.0-rc.1 核对并实测插件使用的宿主契约：`tools/pre-execute` 事件与 `{ prepend: true }` 监听选项、`{ kind: 'allow' | 'ask', reason, displayReason }` 决策、`mcpManager`（`list` / `probe` / `restart` / `whenSettled`、`registrations` 与 `config.servers`、状态字符串）、`tools.getAll(scope)`、`agents.list()`、`ctx.inject(['webServer'])` 与需鉴权的 `webServer.register({ kind: 'exact', path, handler })` 路由，以及客户端的 `__ModuleLoader__`、`slots` / `locale` / `configForms` 服务与 `plugins.row.config` / `settings.section` 槽位；新增 `test/compatibility.test.js` 校验 `engines.dsh` 范围，无需迁移数据。
+
+### Unreleased
+
+#### Changed
+
+- **More readable approval prompts**: the prompt splits the tool name into server and tool and adds an action hint (read / write / delete / call, inferred from the tool name, `method`, or a `[read]`/`[write]`/`[delete]` description tag and shown as a readability aid only). Target summaries use a generic bounded rule (at most 5 items, 180 characters): primitives as `key=value`, plain objects flattened up to two levels as `parent.child=value`, arrays as `key[count]`. Arguments whose key name contains a sensitive word (`password`, `token`, `secret`, `key`, `auth`, `session`, …) are omitted at every level, and top-level arguments left out of the summary are reported as a count (e.g. `2 more arguments hidden`) instead of being dropped silently.
+
+#### Compatibility
+
+- **Compatible with DSH `0.4.0-rc.1`**: `engines.dsh` is now `^0.3.0-rc.4 || ^0.4.0-rc.1`, so the plugin keeps supporting DSH `0.3.x` while installing and activating on DSH `0.4.0-rc.1` (the previous `^0.3.0-rc.4` is rejected by DSH 0.4's version compatibility check). The host contracts the plugin uses were checked and exercised on 0.4.0-rc.1: the `tools/pre-execute` event and `{ prepend: true }` listener options, `{ kind: 'allow' | 'ask', reason, displayReason }` decisions, `mcpManager` (`list` / `probe` / `restart` / `whenSettled`, `registrations` and `config.servers`, status strings), `tools.getAll(scope)`, `agents.list()`, `ctx.inject(['webServer'])` with authenticated `webServer.register({ kind: 'exact', path, handler })` routes, and the client `__ModuleLoader__`, `slots` / `locale` / `configForms` services and `plugins.row.config` / `settings.section` slots. Adds `test/compatibility.test.js` to guard the `engines.dsh` range; no data migration is needed.
+
 ## [0.1.0] - 2026-12-22
 
 首个公开版本，以 MIT 协议开源。

@@ -48,7 +48,7 @@ body:
     id: dsh-version
     attributes:
       label: DSH version and profile
-      placeholder: "0.3.0-rc.4 (desktop / web)"
+      placeholder: "0.4.0-rc.1 (desktop / web)"
     validations:
       required: true
 

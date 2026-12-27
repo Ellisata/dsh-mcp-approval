@@ -2,8 +2,11 @@
  * Adapter for DSH web client host internals.
  *
  * Everything this plugin assumes about the DSH client beyond its own code lives
- * here. Each contract below was observed on DSH ^0.3.0-rc.4 and may change in a
- * future release; if it does, adjust this file instead of the plugin logic.
+ * here. Each contract below was observed on DSH ^0.3.0-rc.4 and re-verified on
+ * DSH 0.4.0-rc.1 (where the Plugins page was reworked but `plugins.row.config`,
+ * `settings.section` and the `configForms` controller keep their contract), and
+ * may change in a future release; if it does, adjust this file instead of the
+ * plugin logic.
  *
  * Contracts wrapped here:
  * - Module loading: `window.__ModuleLoader__.load({ id, factory(require) })`

@@ -151,10 +151,14 @@ test('all MCP tools ask by default regardless of server, tool name, or descripti
   ]) {
     const decision = decide(name, { description })
     assert.equal(decision.kind, 'ask', `${name} should ask`)
-    assert.match(decision.displayReason.en, /^Allow MCP tool "/)
-    assert.match(decision.displayReason.zh, /^是否允许调用 MCP 工具/)
+    const [server, tool] = name.slice('mcp__'.length).split('__')
+    assert.match(decision.displayReason.en, /^Allow /)
+    assert.match(decision.displayReason.zh, /^允许/)
     assert.match(decision.reason, /^MCP tool requires user approval: /)
-    assert.ok(decision.displayReason.en.includes(name))
+    assert.ok(decision.displayReason.en.includes(server))
+    assert.ok(decision.displayReason.en.includes(tool))
+    assert.ok(decision.displayReason.zh.includes(server))
+    assert.ok(decision.displayReason.zh.includes(tool))
   }
 })
 
@@ -306,10 +310,12 @@ test('approval prompts summarize safe target fields and omit other arguments', (
     },
   })
   const rendered = JSON.stringify(decision)
-  assert.match(decision.displayReason.en, /^Allow MCP tool "mcp__demo__demo_control_write"/)
-  assert.match(decision.displayReason.zh, /^是否允许调用 MCP 工具「mcp__demo__demo_control_write」/)
-  assert.match(decision.displayReason.en, /fileName=report\.csv/)
-  assert.match(decision.displayReason.en, /items\[1\]/)
+  assert.match(decision.displayReason.en, /^Allow demo to call demo_control_write \(write\)\?/)
+  assert.match(decision.displayReason.zh, /^允许 demo 调用 demo_control_write（写入操作）？/)
+  assert.match(decision.displayReason.en, /Target: fileName=report\.csv · items\[1\]/)
+  assert.match(decision.displayReason.zh, /目标：fileName=report\.csv · items\[1\]/)
+  assert.match(decision.displayReason.en, /; 2 more arguments hidden$/)
+  assert.match(decision.displayReason.zh, /；另有 2 个参数未展示$/)
   assert.doesNotMatch(rendered, /top-secret-password|hidden-token|point-1|detail/)
   assert.doesNotMatch(decision.reason, /report\.csv|42/)
 
@@ -321,10 +327,88 @@ test('approval prompts summarize safe target fields and omit other arguments', (
       body: { password: 'hidden-password', value: '99' },
     },
   })
+  assert.match(api.displayReason.en, /^Allow any to call call_api \(write\)\?/)
+  assert.match(api.displayReason.en, /Target: protocol=https · method=POST · path=\/api\/control\/write · body\.value=99$/)
+  assert.doesNotMatch(api.displayReason.en, /more arguments? hidden/)
   assert.match(api.displayReason.en, /protocol=https/)
   assert.match(api.displayReason.en, /method=POST/)
   assert.match(api.displayReason.en, /path=\/api\/control\/write/)
   assert.doesNotMatch(JSON.stringify(api), /hidden-password/)
+})
+
+test('approval prompts flatten nested query and body arguments', () => {
+  const page = decide('mcp__gateway__gateway_device_pageDevice', {
+    args: { gateway: '172.19.165.70:9082', query: { page: 1, size: 100 } },
+  })
+  assert.match(page.displayReason.en, /^Allow gateway to call gateway_device_pageDevice \(call\)\?/)
+  assert.match(page.displayReason.en, /Target: gateway=172\.19\.165\.70:9082 · query\.page=1 · query\.size=100$/)
+  assert.match(page.displayReason.zh, /目标：gateway=172\.19\.165\.70:9082 · query\.page=1 · query\.size=100$/)
+  assert.doesNotMatch(page.displayReason.en, /hidden/)
+
+  const scan = decide('mcp__gateway__gateway_deviceScan_start', {
+    args: {
+      body: {
+        protocol: 'ModBus.TCP',
+        subnets: ['172.19.160.0/20'],
+        options: { unitIds: '1', requestTimeoutMs: 1000 },
+      },
+      gateway: '172.19.165.70:9082',
+    },
+  })
+  assert.match(scan.displayReason.en, /Target: body\.protocol=ModBus\.TCP · body\.subnets\[1\] · body\.options\.unitIds=1 · body\.options\.requestTimeoutMs=1000 · gateway=172\.19\.165\.70:9082$/)
+  assert.doesNotMatch(scan.displayReason.en, /hidden/)
+})
+
+test('approval prompts omit sensitive keys at every nesting level', () => {
+  const decision = decide('mcp__demo__generic', {
+    args: {
+      apiKey: 'secret-api-key',
+      query: { token: 'nested-token', deviceId: 'dev-1', authorization: 'Bearer xyz' },
+      headers: { 'X-Api-Key': 'header-key' },
+      session: { id: 'sess-1' },
+    },
+  })
+  const rendered = JSON.stringify(decision)
+  assert.match(decision.displayReason.en, /Target: query\.deviceId=dev-1/)
+  assert.doesNotMatch(rendered, /secret-api-key|nested-token|Bearer xyz|header-key|sess-1/)
+  assert.match(decision.displayReason.en, /; 3 more arguments hidden$/)
+  assert.match(decision.displayReason.zh, /；另有 3 个参数未展示$/)
+})
+
+test('approval prompts label the action from tool name, HTTP method, or description tag', () => {
+  const read = decide('mcp__demo__demo_alarm_listActive', { args: { id: 'active' } })
+  assert.match(read.displayReason.en, /^Allow demo to call demo_alarm_listActive \(read\)\?/)
+  assert.match(read.displayReason.zh, /（读取操作）？/)
+
+  const removed = decide('mcp__gateway__delete_device', { args: { id: 'demo-01' } })
+  assert.match(removed.displayReason.en, /^Allow gateway to call delete_device \(delete\)\?/)
+  assert.match(removed.displayReason.zh, /^允许 gateway 调用 delete_device（删除操作）？/)
+
+  const methodDelete = decide('mcp__demo__generic', { args: { method: 'DELETE' } })
+  assert.match(methodDelete.displayReason.en, /\(delete\)\?/)
+
+  const tagOnly = decide('mcp__demo__generic', { description: '[write] does things' })
+  assert.match(tagOnly.displayReason.en, /\(write\)\?/)
+
+  const fallback = decide('mcp__demo__generic', {})
+  assert.match(fallback.displayReason.en, /\(call\)\?/)
+})
+
+test('approval prompts fall back to the full tool name when it cannot be split', () => {
+  const decision = decide('mcp__broken', { args: { id: 7 } })
+  assert.match(decision.displayReason.en, /^Allow MCP tool mcp__broken \(call\)\? Target: id=7$/)
+  assert.match(decision.displayReason.zh, /^允许调用 MCP 工具 mcp__broken（调用操作）？目标：id=7$/)
+})
+
+test('approval prompts count arguments beyond the displayed field limit', () => {
+  const decision = decide('mcp__demo__demo_control_write', {
+    args: {
+      method: 'POST', path: '/a', protocol: 'https', protocolName: 'HTTPS',
+      jobId: 'j1', fileName: 'a.csv', id: '9',
+    },
+  })
+  assert.match(decision.displayReason.en, /Target: method=POST · path=\/a · protocol=https · protocolName=HTTPS · jobId=j1; 2 more arguments hidden$/)
+  assert.match(decision.displayReason.zh, /；另有 2 个参数未展示$/)
 })
 
 test('approval summaries are bounded and sanitize control and formatting characters', () => {
@@ -335,6 +419,7 @@ test('approval summaries are bounded and sanitize control and formatting charact
   assert.ok(decision.displayReason.en.length < 400)
   assert.match(decision.displayReason.en, /id=42/)
   assert.match(decision.displayReason.en, /\.\.\./)
+  assert.doesNotMatch(decision.displayReason.en, /hidden/)
 })
 
 test('apply registers a prepended policy that preserves the next listener decision', async () => {

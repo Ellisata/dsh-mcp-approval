@@ -29,7 +29,7 @@ body:
     id: dsh-version
     attributes:
       label: DSH version
-      placeholder: "0.3.0-rc.4"
+      placeholder: "0.4.0-rc.1"
     validations:
       required: false
 

@@ -3,6 +3,7 @@
  *
  * Everything this plugin assumes about DSH beyond its public plugin entry
  * points lives here. Each contract below was observed on DSH ^0.3.0-rc.4 and
+ * re-verified on DSH 0.4.0-rc.1 (the same host contracts plus Cordis 4.3), and
  * may change in a future release; if it does, adjust this file (or add a
  * compatibility branch keyed on the host version) instead of touching policy
  * or UI code.

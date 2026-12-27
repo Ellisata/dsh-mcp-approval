@@ -22,7 +22,7 @@ An MCP tool approval gate for DeepSeek Harness: shows a one-shot approval prompt
 
 ## Install
 
-Requires DSH `^0.3.0-rc.4` (see `engines.dsh` in `package.json`).
+Requires DSH `0.3.x` or `0.4.x` (`engines.dsh` is `^0.3.0-rc.4 || ^0.4.0-rc.1`, see `package.json`).
 
 **Option 1: Install online from the GitHub address (recommended)**
 
@@ -44,9 +44,10 @@ The plugin declares its supported DSH version range via `engines.dsh` in `packag
 
 | Plugin version | Required DSH version | Node.js | Notes |
 |---|---|---|---|
+| Unreleased | `0.3.x` / `0.4.x` | `>=22` | Compatible with DSH `0.4.0-rc.1`; more readable approval prompts |
 | `0.1.0` | `^0.3.0-rc.4` | `>=22` | First public release |
 
-`^0.3.0-rc.4` means DSH `0.3.0-rc.4` or newer and below `0.4.0` (including `0.3.x`).
+`0.3.x` corresponds to `^0.3.0-rc.4` (`>=0.3.0-rc.4 <0.4.0`, including `0.3.0-rc.x` prereleases) and `0.4.x` to `^0.4.0-rc.1` (`>=0.4.0-rc.1 <0.5.0`, including the `0.4.0-rc.1` prerelease). From the unreleased version on, `engines.dsh` is `^0.3.0-rc.4 || ^0.4.0-rc.1`: it supports DSH `0.3.x` and `0.4.x`.
 
 ## Configuration
 
@@ -94,7 +95,7 @@ The Host serves the page through the authenticated `GET /dsh-mcp-approval/tools`
 
 ## Security
 
-- Approval prompts summarize only a bounded set of generic target fields (`method`, `path`, `protocol`, `protocolName`, `jobId`, `fileName`, `code`, `name`, `id`, plus item counts for `items`/`ids`); other arguments never enter the prompt, and the persisted `reason` contains only the tool name.
+- Approval prompts split the tool name into server and tool and show an action hint (read / write / delete / call) inferred from the tool name, the `method` argument, or a leading `[read]`/`[write]`/`[delete]` description tag; the label is a readability aid, not a guarantee of the tool's behavior. The target summary shows at most 5 items and 180 characters: primitives as `key=value`, plain objects flattened up to two levels as `parent.child=value`, arrays as `key[count]`. Keys whose name contains a sensitive word (`password`, `token`, `secret`, `key`, `auth`, `session`, …) are skipped at every level, and top-level arguments with nothing displayed are reported as a count only; the persisted `reason` contains only the tool name.
 - The routes rely on the DSH Web host's authentication and origin protections. The plugin implements no separate authentication layer, so do not expose the Web host to untrusted networks.
 - The refresh route may restart managed servers in `failed`/`closed`/`reconnecting` state; it never modifies server configuration or restarts connected, disabled, or credential/authorization-waiting servers.
 - This is an approval gate, not a read-data privacy control: exempted or allowed tools run without asking regardless of what data they return.
