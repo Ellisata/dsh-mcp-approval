@@ -44,10 +44,10 @@ The plugin declares its supported DSH version range via `engines.dsh` in `packag
 
 | Plugin version | Required DSH version | Node.js | Notes |
 |---|---|---|---|
-| Unreleased | `0.3.x` / `0.4.x` | `>=22` | Compatible with DSH `0.4.0-rc.1`; more readable approval prompts |
+| `0.2.0` | `0.3.x` / `0.4.x` | `>=22` | Compatible with DSH `0.4.0-rc.1`; more readable approval prompts |
 | `0.1.0` | `^0.3.0-rc.4` | `>=22` | First public release |
 
-`0.3.x` corresponds to `^0.3.0-rc.4` (`>=0.3.0-rc.4 <0.4.0`, including `0.3.0-rc.x` prereleases) and `0.4.x` to `^0.4.0-rc.1` (`>=0.4.0-rc.1 <0.5.0`, including the `0.4.0-rc.1` prerelease). From the unreleased version on, `engines.dsh` is `^0.3.0-rc.4 || ^0.4.0-rc.1`: it supports DSH `0.3.x` and `0.4.x`.
+`0.3.x` corresponds to `^0.3.0-rc.4` (`>=0.3.0-rc.4 <0.4.0`, including `0.3.0-rc.x` prereleases) and `0.4.x` to `^0.4.0-rc.1` (`>=0.4.0-rc.1 <0.5.0`, including the `0.4.0-rc.1` prerelease). From `0.2.0` on, `engines.dsh` is `^0.3.0-rc.4 || ^0.4.0-rc.1`: it supports DSH `0.3.x` and `0.4.x`.
 
 ## Configuration
 

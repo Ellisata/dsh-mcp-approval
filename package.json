@@ -1,6 +1,6 @@
 {
   "name": "dsh-mcp-approval",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Asks for approval before configured MCP tool calls, with every MCP tool gated by default.",
   "license": "MIT",
   "author": "Ellisata",
